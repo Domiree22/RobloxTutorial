@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Project: Ultimate Dream Island</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark gray bg */
+            color: #f3f4f6;
+        }
+        h1, h2, h3 {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .roblox-blue {
+            background-color: #00a2ff;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            transition: transform 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- COMPONENTS ---
+
+        // 1. Checklist Item Component
+        const ChecklistItem = ({ text }) => {
+            const [checked, setChecked] = useState(false);
+            return (
+                <div 
+                    onClick={() => setChecked(!checked)}
+                    className={`flex items-center p-3 mb-2 rounded-lg cursor-pointer border transition-all ${
+                        checked ? 'bg-green-900/30 border-green-500' : 'bg-gray-800 border-gray-700 hover:bg-gray-750'
+                    }`}
+                >
+                    <div className={`w-6 h-6 rounded flex items-center justify-center mr-3 border ${
+                        checked ? 'bg-green-500 border-green-500' : 'border-gray-500'
+                    }`}>
+                        {checked && <span className="text-white font-bold">✓</span>}
+                    </div>
+                    <span className={checked ? 'line-through text-gray-400' : 'text-gray-200'}>{text}</span>
+                </div>
+            );
+        };
+
+        // 2. Rank Card Component
+        const RankCard = ({ title, color, icon, description, steps, isSelected, onClick }) => {
+            return (
+                <div 
+                    onClick={onClick}
+                    className={`cursor-pointer p-6 rounded-xl border-2 transition-all ${
+                        isSelected ? `bg-gray-800 border-${color}-500 shadow-[0_0_15px_rgba(0,0,0,0.5)]` : 'bg-gray-900 border-gray-800 hover:border-gray-600'
+                    }`}
+                >
+                    <div className={`text-4xl mb-4 text-${color}-500`}>{icon}</div>
+                    <h3 className={`text-2xl font-bold mb-2 text-${color}-400`}>{title}</h3>
+                    <p className="text-gray-400 text-sm">{description}</p>
+                </div>
+            );
+        };
+
+        // --- MAIN APP COMPONENT ---
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('bootcamp'); // bootcamp, ranks, polish, teachers
+            const [selectedRank, setSelectedRank] = useState('decorator'); // decorator, architect, engineer
+
+            return (
+                <div className="min-h-screen flex flex-col items-center pb-20">
+                    
+                    {/* Header */}
+                    <header className="w-full bg-gray-900 border-b border-gray-800 p-6 text-center">
+                        <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-500 text-transparent bg-clip-text">
+                            🎮 The Ultimate Dream Island
+                        </h1>
+                        <p className="text-gray-400">Roblox Studio Interactive Guide</p>
+                    </header>
+
+                    {/* Navigation */}
+                    <nav className="flex flex-wrap justify-center gap-2 mt-6 mb-8">
+                        {['bootcamp', 'ranks', 'polish', 'teachers'].map((tab) => (
+                            <button
+                                key={tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={`px-6 py-2 rounded-full font-bold capitalize transition-all ${
+                                    activeTab === tab 
+                                    ? 'bg-blue-600 text-white shadow-lg scale-105' 
+                                    : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                                }`}
+                            >
+                                {tab === 'ranks' ? 'Build Phase' : tab.replace('teachers', 'Teacher Tips')}
+                            </button>
+                        ))}
+                    </nav>
+
+                    {/* Content Container */}
+                    <main className="w-full max-w-4xl px-4">
+                        
+                        {/* PHASE 1: BOOT CAMP */}
+                        {activeTab === 'bootcamp' && (
+                            <div className="animate-fade-in">
+                                <div className="bg-red-900/20 border border-red-500/50 p-6 rounded-xl mb-6">
+                                    <h2 className="text-2xl font-bold text-red-400 mb-2">🛑 Phase 1: Boot Camp</h2>
+                                    <p className="text-gray-300">Mandatory for everyone. Do not start building until you pass this checklist!</p>
+                                </div>
+                                <h3 className="text-xl font-bold mb-4 ml-1">The "License to Build" Checklist:</h3>
+                                <div className="space-y-2">
+                                    <ChecklistItem text="Navigation: Can you fly using W, A, S, D + Right Click?" />
+                                    <ChecklistItem text="The Big 4: Can you use Select, Move, Scale, and Rotate tools?" />
+                                    <ChecklistItem text="The Golden Rule: Did you locate the ANCHOR button? (Prevents falling buildings!)" />
+                                    <ChecklistItem text="The Explorer: Can you find your newly created part in the list on the right?" />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* PHASE 2: RANKS */}
+                        {activeTab === 'ranks' && (
+                            <div className="animate-fade-in">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl font-bold mb-2">🔀 Phase 2: Choose Your Path</h2>
+                                    <p className="text-gray-400">Select a difficulty rank to see your mission.</p>
+                                </div>
+
+                                {/* Rank Selectors */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                                    <RankCard 
+                                        title="Decorator" 
+                                        color="green" 
+                                        icon="🟢" 
+                                        description="Beginner: Use pre-made assets to build a scene."
+                                        isSelected={selectedRank === 'decorator'}
+                                        onClick={() => setSelectedRank('decorator')}
+                                    />
+                                    <RankCard 
+                                        title="Architect" 
+                                        color="yellow" 
+                                        icon="🟡" 
+                                        description="Intermediate: Build custom structures from scratch."
+                                        isSelected={selectedRank === 'architect'}
+                                        onClick={() => setSelectedRank('architect')}
+                                    />
+                                    <RankCard 
+                                        title="Engineer" 
+                                        color="red" 
+                                        icon="🔴" 
+                                        description="Expert: Scripting, GUIs, and special effects."
+                                        isSelected={selectedRank === 'engineer'}
+                                        onClick={() => setSelectedRank('engineer')}
+                                    />
+                                </div>
+
+                                {/* Rank Content Display */}
+                                <div className="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                                    {selectedRank === 'decorator' && (
+                                        <div>
+                                            <h3 className="text-2xl font-bold text-green-400 mb-4">Mission: The Decorator</h3>
+                                            <p className="mb-4 text-gray-300">Goal: Build a house using the Toolbox.</p>
+                                            <div className="space-y-4">
+                                                <ChecklistItem text="Toolbox Mastery: Open the 'Toolbox' tab. Search for 'Wall', 'Door', 'Tree'." />
+                                                <ChecklistItem text="Drag and Drop: Drag items into the world." />
+                                                <ChecklistItem text="Arrangement: Arrange them neatly to make a house." />
+                                                <ChecklistItem text="The Gap Check: Zoom in close. Are walls touching? No gaps!" />
+                                                <ChecklistItem text="Coloring: Click a part, find 'Properties', change 'BrickColor'." />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {selectedRank === 'architect' && (
+                                        <div>
+                                            <h3 className="text-2xl font-bold text-yellow-400 mb-4">Mission: The Architect</h3>
+                                            <p className="mb-4 text-gray-300">Goal: Build a custom house using only Parts (No Toolbox models for structure!).</p>
+                                            <div className="space-y-4">
+                                                <ChecklistItem text="Solid Modeling: Use the Part tool to insert blocks." />
+                                                <ChecklistItem text="Scaling: Stretch blocks into walls and floors." />
+                                                <ChecklistItem text="Cutting Holes: Create a 'Door' block, click 'Negate', select the wall, click 'Union'." />
+                                                <ChecklistItem text="Materials: Go to Properties, change Material to Wood, Grass, or Neon." />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {selectedRank === 'engineer' && (
+                                        <div>
+                                            <h3 className="text-2xl font-bold text-red-400 mb-4">Mission: The Engineer</h3>
+                                            <p className="mb-4 text-gray-300">Goal: Add interactivity, scripts, and atmosphere.</p>
+                                            <div className="space-y-4">
+                                                <ChecklistItem text="Lighting: Change ClockTime to night (18:00) or add Fog." />
+                                                <ChecklistItem text="Particles: Insert a Part → Click (+) → Search 'Fire'." />
+                                                <div className="bg-gray-900 p-4 rounded-lg border border-gray-700">
+                                                    <p className="font-bold text-blue-400 mb-2">📜 The Kill Brick Script</p>
+                                                    <p className="text-sm text-gray-400 mb-2">Create a 'Lava' part, insert a Script, and type this exactly:</p>
+                                                    <pre className="bg-black p-3 rounded text-green-400 font-mono text-sm overflow-x-auto">
+{`script.Parent.Touched:Connect(function(hit)
+    if hit.Parent:FindFirstChild("Humanoid") then
+        hit.Parent.Humanoid.Health = 0
+    end
+end)`}
+                                                    </pre>
+                                                </div>
+                                                <ChecklistItem text="GUI: Create a ScreenGui that says 'Welcome' on screen." />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* PHASE 3: POLISH */}
+                        {activeTab === 'polish' && (
+                            <div className="animate-fade-in">
+                                <div className="bg-purple-900/20 border border-purple-500/50 p-6 rounded-xl mb-6">
+                                    <h2 className="text-2xl font-bold text-purple-400 mb-2">✨ Phase 3: The Polish</h2>
+                                    <p className="text-gray-300">The secret to a professional game. Don't skip this!</p>
+                                </div>
+                                <h3 className="text-xl font-bold mb-4 ml-1">Quality Control Checklist:</h3>
+                                <div className="space-y-2">
+                                    <ChecklistItem text="The Anchor Test: Press 'Play'. Did anything fall over? Fix it!" />
+                                    <ChecklistItem text="The Spawn Point: Delete the grey default spawn and add a cool custom one." />
+                                    <ChecklistItem text="No 'Z-Fighting': Are textures flickering? Move parts slightly so they don't overlap." />
+                                    <ChecklistItem text="Grouping: Select your house parts and press Ctrl + G. Rename it 'My House'." />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TEACHER TIPS */}
+                        {activeTab === 'teachers' && (
+                            <div className="animate-fade-in">
+                                <h2 className="text-3xl font-bold mb-6">👩‍🏫 Teacher Tips</h2>
+                                <div className="grid gap-6">
+                                    
+                                    <div className="bg-gray-800 p-6 rounded-xl border-l-4 border-blue-500">
+                                        <h3 className="text-xl font-bold text-white mb-2">1. The "Expert" Badge</h3>
+                                        <p className="text-gray-300">Identify the top 2-3 students. Make them "Tech Support." If a beginner is stuck, the Expert helps them. This reinforces their knowledge.</p>
+                                    </div>
+
+                                    <div className="bg-gray-800 p-6 rounded-xl border-l-4 border-green-500">
+                                        <h3 className="text-xl font-bold text-white mb-2">2. Snap to Grid</h3>
+                                        <p className="text-gray-300">Force everyone to turn on Snap to Grid (Model Tab -> Move: 1 stud). This is the #1 factor in making builds look neat.</p>
+                                    </div>
+
+                                    <div className="bg-gray-800 p-6 rounded-xl border-l-4 border-yellow-500">
+                                        <h3 className="text-xl font-bold text-white mb-2">3. The Showcase</h3>
+                                        <p className="text-gray-300">Dedicate the last 10 minutes to playing. Let students walk around each other's islands.</p>
+                                    </div>
+
+                                    <div className="bg-gray-800 p-6 rounded-xl border-l-4 border-red-500">
+                                        <h3 className="text-xl font-bold text-white mb-2">4. Scripting Policy</h3>
+                                        <p className="text-gray-300">Do not let students copy-paste scripts from the internet (except the one provided). Typing it manually helps them learn syntax.</p>
+                                    </div>
+
+                                </div>
+                            </div>
+                        )}
+
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+    
+    <style>
+        /* Simple animation class */
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>

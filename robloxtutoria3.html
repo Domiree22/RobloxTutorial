@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Studio Master - Complete Edition</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-green: #0aff0a;
+            --neon-purple: #bc13fe;
+            --neon-orange: #ff9e00;
+            --neon-red: #ff2a6d;
+            --dark-bg: #0a0a12;
+            --panel-bg: #222222;
+            --text-main: #ffffff;
+            
+            /* Studio Specific Colors */
+            --ribbon-bg: #f3f3f3;
+            --ribbon-text: #333;
+            --studio-dark: #2d2d2d;
+            --studio-border: #999;
+            --select-blue: #daeaff;
+            --lua-yellow: #f7df1e;
+            --script-green: #4CAF50;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 300px;
+            background: rgba(20, 20, 30, 0.98);
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 200;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .logo { 
+            font-size: 1.6rem; font-weight: 900; margin-bottom: 25px; color: white; 
+            display: flex; gap: 10px; align-items: center;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .nav-category { 
+            font-size: 0.8rem; text-transform: uppercase; color: #888; margin: 25px 0 10px 0; 
+            font-weight: bold; border-bottom: 1px solid #444; padding-bottom: 8px; letter-spacing: 1px;
+        }
+        
+        .nav-btn {
+            background: transparent; border: none; color: #ccc; padding: 12px 15px; margin-bottom: 5px;
+            border-radius: 8px; cursor: pointer; text-align: left; transition: 0.3s; 
+            display: flex; align-items: center; gap: 12px; font-size: 0.95rem;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.1); color: white; transform: translateX(5px); }
+        .nav-btn.active { 
+            background: linear-gradient(90deg, rgba(0, 243, 255, 0.2), transparent); 
+            color: var(--neon-blue); border-left: 4px solid var(--neon-blue); font-weight: 600;
+        }
+
+        /* --- MAIN STAGE --- */
+        .main-stage {
+            flex: 1; padding: 40px; overflow-y: auto;
+            background: linear-gradient(135deg, #111122 0%, #0a0a12 100%);
+            position: relative;
+        }
+
+        .section { display: none; animation: fadeIn 0.5s ease-out; max-width: 1200px; margin: 0 auto; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 2.8rem; margin-top: 0; margin-bottom: 15px; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .section-subtitle { font-size: 1.2rem; color: #aaa; margin-bottom: 40px; max-width: 800px; }
+
+        /* --- KEYBOARD SIMULATOR --- */
+        .keyboard-sim {
+            background: #222; padding: 30px; border-radius: 20px; display: inline-block;
+            margin-bottom: 30px; border: 2px solid #444; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .key-row { display: flex; gap: 10px; margin-bottom: 10px; justify-content: center; }
+        .key {
+            width: 50px; height: 50px; background: #333; border-radius: 8px; color: #888;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; 
+            font-family: monospace; border-bottom: 4px solid #111; transition: 0.1s; font-size: 1.2rem;
+        }
+        .key.wide { width: 80px; }
+        .key.active { 
+            background: var(--neon-green); color: black; border-bottom: 2px solid #005500; 
+            transform: translateY(4px); box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        /* --- STEP GUIDE CARDS --- */
+        .step-container { max-width: 900px; margin: 40px auto 0; }
+        .step-card { 
+            background: #1a1a24; padding: 25px; margin-bottom: 25px; border-radius: 15px; 
+            border-left: 5px solid #333; position: relative; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .step-card.active { border-left-color: var(--neon-blue); background: #20202a; }
+        
+        .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .step-title { font-weight: bold; font-size: 1.3rem; color: white; display: flex; align-items: center; gap: 10px; }
+        .step-number { background: var(--neon-blue); color: black; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; }
+        
+        .show-me-btn {
+            background: #00A2FF; color: white; border: none; padding: 8px 18px; border-radius: 20px; 
+            font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; font-weight: 600;
+        }
+        .show-me-btn:hover { background: #0088cc; transform: translateY(-2px); }
+
+        .pro-tip { background: rgba(255, 255, 0, 0.1); border-left: 4px solid #ffeb3b; padding: 12px; margin: 15px 0; font-style: italic; }
+
+        .code-snippet {
+            background: #1e1e1e; border-radius: 8px; padding: 15px; margin: 15px 0; 
+            overflow-x: auto; font-family: 'Courier New', monospace; border: 1px solid #333;
+        }
+        .lua-keyword { color: #569cd6; } .lua-string { color: #ce9178; } .lua-comment { color: #6a9955; } .lua-function { color: #dcdcaa; } .lua-number { color: #b5cea8; }
+
+        /* --- LUA TABLES --- */
+        .lua-concept { background: rgba(247, 223, 30, 0.1); border: 1px solid var(--lua-yellow); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .lua-concept h4 { color: var(--lua-yellow); margin-top: 15px; margin-bottom: 5px; }
+        .lua-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .lua-table th, .lua-table td { border: 1px solid #444; padding: 10px; text-align: left; }
+        .lua-table th { background: rgba(0, 243, 255, 0.2); color: var(--neon-blue); }
+
+        /* --- STUDIO SIMULATOR OVERLAY --- */
+        .studio-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; }
+        .studio-overlay.active { display: flex; }
+        .studio-mockup { width: 95%; height: 90%; background: #ffffff; display: grid; grid-template-rows: 30px 100px 1fr 25px; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
+        .mock-menu { background: #dfe6eb; display: flex; align-items: center; padding: 0 10px; gap: 15px; font-size: 0.8rem; border-bottom: 1px solid #ccc; }
+        .mock-ribbon { background: #f5f5f5; display: flex; padding: 5px 20px; gap: 20px; border-bottom: 1px solid #ccc; }
+        .ribbon-group { display: flex; gap: 5px; padding-right: 15px; border-right: 1px solid #ccc; }
+        .ribbon-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-size: 0.75rem; color: #333; min-width: 50px; border: 1px solid transparent; }
+        .ribbon-btn:hover { background: #daeaff; border-color: #a0c0ff; }
+        .ribbon-btn i { font-size: 1.4rem; margin-bottom: 5px; color: #444; }
+        .mock-workspace { display: grid; grid-template-columns: 250px 1fr 250px; background: #ccc; gap: 2px; overflow: hidden; }
+        .mock-panel { background: white; display: flex; flex-direction: column; }
+        .panel-header { background: #f0f0f0; padding: 6px 10px; font-weight: bold; font-size: 0.8rem; border-bottom: 1px solid #ddd; }
+        .mock-viewport { background: linear-gradient(to bottom, #a3dcf5, #ffffff); position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .pulse-target { animation: pulse 1s infinite; box-shadow: 0 0 0 4px var(--neon-red) !important; background: rgba(255,0,0,0.1); z-index: 10; position: relative;}
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,0,0,0.7); } 100% { box-shadow: 0 0 0 10px rgba(255,0,0,0); } }
+        .guide-box { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: #222; color: white; padding: 25px; border-radius: 12px; border: 2px solid var(--neon-blue); width: 550px; text-align: center; z-index: 2000; box-shadow: 0 20px 50px black; }
+
+        /* SCRIPT EDITOR IN SIM */
+        .sim-script-editor { font-family: 'Courier New', monospace; background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9rem; line-height: 1.4; overflow-x: auto; white-space: pre-wrap; text-align: left;}
+
+        /* Tab System in panels */
+        .left-tabs { display: flex; background: #e1e1e1; }
+        .left-tab { padding: 8px 15px; font-size: 0.8rem; cursor: pointer; border-right: 1px solid #ccc; }
+        .left-tab.active { background: white; font-weight: bold; border-top: 2px solid #00A2FF; }
+    </style>
+</head>
+<body>
+
+    <div class="studio-overlay" id="studioSim">
+        <div class="guide-box" id="guideBox">
+            <h2 id="guideTitle" style="margin-top:0; color:var(--neon-blue);">Studio Interface</h2>
+            <p id="guideText">This matches your Roblox Studio screen. Follow the guides below.</p>
+            <div id="codeExample" class="sim-script-editor" style="display:none;"></div>
+            <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+                <button class="show-me-btn" onclick="nextTourStep()">Next Step</button>
+                <button class="show-me-btn" style="background:var(--neon-red);" onclick="closeSim()">Close Studio</button>
+            </div>
+        </div>
+
+        <div class="studio-mockup">
+            <div class="mock-menu">
+                <i class="fas fa-save"></i> <i class="fas fa-undo"></i> <i class="fas fa-redo"></i>
+                <span>File</span> <span>Edit</span> <span>View</span> <span>Plugins</span> <span>Model</span>
+            </div>
+            <div class="mock-ribbon">
+                <div class="ribbon-group">
+                    <div class="ribbon-btn" id="btnSelect"><i class="fas fa-mouse-pointer"></i> Select</div>
+                    <div class="ribbon-btn" id="btnMove"><i class="fas fa-arrows-alt"></i> Move</div>
+                    <div class="ribbon-btn" id="btnScale"><i class="fas fa-expand-alt"></i> Scale</div>
+                    <div class="ribbon-btn" id="btnRotate"><i class="fas fa-sync-alt"></i> Rotate</div>
+                </div>
+                <div class="ribbon-group">
+                    <div class="ribbon-btn" id="btnPart"><i class="fas fa-cube"></i> Part</div>
+                    <div class="ribbon-btn" id="btnEditor"><i class="fas fa-mountain"></i> Editor</div>
+                    <div class="ribbon-btn" id="btnToolbox"><i class="fas fa-briefcase"></i> Toolbox</div>
+                </div>
+                <div class="ribbon-group">
+                    <div class="ribbon-btn" id="btnAnchor"><i class="fas fa-anchor"></i> Anchor</div>
+                    <div class="ribbon-btn" id="btnGroup"><i class="fas fa-object-group"></i> Group</div>
+                    <div class="ribbon-btn" id="btnConstraint"><i class="fas fa-link"></i> Constraints</div>
+                    <div class="ribbon-btn script" id="btnScript"><i class="fas fa-code"></i> Script</div>
+                </div>
+                <div style="flex:1;"></div>
+                <div class="ribbon-btn" style="background:#e1f5fe;"><i class="fas fa-play-circle" style="color:#00A2FF;"></i> Play</div>
+            </div>
+            <div class="mock-workspace">
+                <div class="mock-panel" id="panelLeft">
+                    <div class="left-tabs">
+                        <div class="left-tab active">Explorer</div>
+                        <div class="left-tab">Properties</div>
+                    </div>
+                    <div class="panel-content" style="padding:10px; font-size:0.8rem;">
+                        <div><i class="fas fa-globe text-blue-500"></i> Workspace</div>
+                        <div style="padding-left:15px"><i class="fas fa-cube"></i> Part</div>
+                        <div style="padding-left:15px"><i class="fas fa-script"></i> Script</div>
+                    </div>
+                </div>
+                <div class="mock-viewport" id="viewport">
+                    <i class="fas fa-cube" style="font-size:3rem; color:#555; opacity:0.5;"></i>
+                </div>
+                <div class="mock-panel" id="panelRight">
+                    <div class="panel-header">Properties</div>
+                    <div class="panel-content">
+                        Color: Grey<br>Anchored: True<br>CanCollide: True
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo"><i class="fas fa-cube"></i> ROBLOX MASTER</div>
+        
+        <div class="nav-category">Tools & Interface</div>
+        <button class="nav-btn active" onclick="nav('home')"><i class="fas fa-home"></i> Home Base</button>
+        <button class="nav-btn" onclick="openSim(null)"><i class="fas fa-desktop" style="color:var(--neon-green);"></i> Studio Simulator</button>
+        <button class="nav-btn" onclick="nav('shortcuts')"><i class="fas fa-keyboard" style="color:var(--neon-purple);"></i> Ninja Shortcuts</button>
+
+        <div class="nav-category">Advanced Structures</div>
+        <button class="nav-btn" onclick="nav('castle')"><i class="fas fa-chess-rook"></i> Castle Fortress</button>
+        <button class="nav-btn" onclick="nav('mechanics')"><i class="fas fa-cogs"></i> Moving Mechanisms</button>
+        <button class="nav-btn" onclick="nav('lighting')"><i class="fas fa-lightbulb"></i> Advanced Lighting</button>
+
+        <div class="nav-category">Lua Scripting</div>
+        <button class="nav-btn" onclick="nav('lua_basics')"><i class="fas fa-code" style="color:var(--lua-yellow);"></i> Lua Fundamentals</button>
+        <button class="nav-btn" onclick="nav('scripts')"><i class="fas fa-terminal" style="color:var(--script-green);"></i> Script Integration</button>
+        <button class="nav-btn" onclick="nav('interactivity')"><i class="fas fa-gamepad"></i> Interactive Elements</button>
+
+        <div class="nav-category">Optimization</div>
+        <button class="nav-btn" onclick="nav('performance')"><i class="fas fa-tachometer-alt"></i> Performance Tips</button>
+    </div>
+
+    <div class="main-stage">
+
+        <div id="home" class="section active">
+            <h1>Advanced Roblox Studio Master</h1>
+            <p class="section-subtitle">Select a module from the sidebar to begin your advanced training.</p>
+            <div class="step-container">
+                <div class="step-card active">
+                    <h3>Welcome!</h3>
+                    <p>Use the navigation on the left to explore advanced building, scripting, and optimization techniques.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="shortcuts" class="section">
+            <h1>Ninja Shortcuts Training</h1>
+            <p class="section-subtitle">Press the keys on your real keyboard to light them up!</p>
+            
+            <div style="text-align:center;">
+                <div class="keyboard-sim">
+                    <div class="key-row">
+                        <div class="key" id="keyQ">Q</div><div class="key" id="keyW">W</div><div class="key" id="keyE">E</div><div class="key" id="keyR">R</div>
+                    </div>
+                    <div class="key-row">
+                        <div class="key" id="keyA">A</div><div class="key" id="keyS">S</div><div class="key" id="keyD">D</div><div class="key" id="keyF">F</div>
+                    </div>
+                    <div class="key-row">
+                        <div class="key wide" id="keyCtrl">Ctrl</div>
+                        <div class="key wide" id="keyShift">Shift</div>
+                    </div>
+                </div>
+                <p id="keyFeedback" style="color:var(--neon-green); height:20px; font-weight:bold; font-size:1.2rem;">Ready...</p>
+            </div>
+
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header"><div class="step-title">Camera Moves</div></div>
+                    <p><b>W, A, S, D</b> = Fly around.<br><b>Q / E</b> = Fly Down / Up.<br><b>Shift</b> = Fly Slow.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title">Tool Hotkeys</div></div>
+                    <p><b>Ctrl + 1</b> = Select<br><b>Ctrl + 2</b> = Move<br><b>Ctrl + 3</b> = Scale<br><b>Ctrl + 4</b> = Rotate</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title">Pro Actions</div></div>
+                    <p><b>Ctrl + D</b> = Duplicate (In place copy)<br><b>Ctrl + G</b> = Group Parts<br><b>F</b> = Focus Camera on Object</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="mechanics" class="section">
+            <h1>Moving Mechanisms</h1>
+            <p class="section-subtitle">Physics-based doors and platforms using Constraints.</p>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header">
+                        <div class="step-title"><div class="step-number">1</div>The Hinge Constraint</div>
+                        <button class="show-me-btn" onclick="openSim('btnConstraint')">Show Button</button>
+                    </div>
+                    <p>To make a swinging door, use a <b>HingeConstraint</b>.</p>
+                    <ol style="margin-left:20px; margin-top:10px; line-height:1.6;">
+                        <li>Create a "Frame" part (Anchor it).</li>
+                        <li>Create a "Door" part (Do NOT anchor it).</li>
+                        <li>Go to <b>Model</b> tab -> <b>Create</b> -> <b>Hinge</b>.</li>
+                        <li>Click the Frame, then click the Door to connect them.</li>
+                    </ol>
+                </div>
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-title"><div class="step-number">2</div>Motors & Servos</div>
+                    </div>
+                    <p>Select the Hinge attachment in Explorer. Change <b>ActuatorType</b> to "Servo". Now you can script it to open to specific angles!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="interactivity" class="section">
+            <h1>Interactive Elements</h1>
+            <p class="section-subtitle">Modern ways to interact with the world.</p>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header">
+                        <div class="step-title"><div class="step-number">1</div>Proximity Prompt</div>
+                    </div>
+                    <p>This creates the famous "Hold E to Interact" circle.</p>
+                    <p>1. Right click a Part -> Insert Object -> <b>ProximityPrompt</b>.<br>2. Properties: Set <b>HoldDuration</b> to 1 second.</p>
+                    <div class="code-snippet">
+                        <span class="lua-keyword">local</span> prompt = script.Parent.ProximityPrompt<br>
+                        prompt.Triggered:Connect(<span class="lua-keyword">function</span>(player)<br>
+                        &nbsp;&nbsp;<span class="lua-keyword">print</span>(player.Name .. <span class="lua-string">" interacted!"</span>)<br>
+                        <span class="lua-keyword">end</span>)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="lighting" class="section">
+            <h1>Advanced Lighting</h1>
+            <p class="section-subtitle">Making your game look realistic.</p>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header"><div class="step-title">Future Lighting</div></div>
+                    <p>In Explorer, click <b>Lighting</b>. In Properties, change <b>Technology</b> to <b>Future</b>. This enables realistic real-time shadows from lamps.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title">Atmosphere</div></div>
+                    <p>Right click Lighting -> Insert -> <b>Atmosphere</b>. Adjust "Density" and "Haze" to create fog or depth.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="performance" class="section">
+            <h1>Optimization</h1>
+            <p class="section-subtitle">Stop your game from lagging.</p>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header"><div class="step-title">Anchoring</div></div>
+                    <p>Physics is heavy! Anchor everything that doesn't need to move. Unanchored parts force the server to calculate physics every frame.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title">Collision Fidelity</div></div>
+                    <p>For complex meshes, set <b>CollisionFidelity</b> to "Box" or "Hull" in Properties. "Default" is expensive for the CPU.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="castle" class="section">
+            <h1>Advanced Castle Fortress</h1>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header"><div class="step-title"><div class="step-number">1</div>Modular Wall System</div></div>
+                    <p>Create a <b>modular wall segment</b> (10x5x2 studs) and use <b>Ctrl+D</b> to duplicate it. Group each section together using the <b>Group tool</b> for easy manipulation.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title"><div class="step-number">2</div>Archways & Windows</div></div>
+                    <p>Use <b>Negate parts</b> (Union/Subtract) to create archways. Insert a part, scale it to window size, set it to <b>CanCollide = false</b>, and use <b>Union Operations</b> to subtract from walls.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title"><div class="step-number">3</div>Working Defensive Turrets</div></div>
+                    <p>Create a rotating turret using a <b>HingeConstraint</b> and script it to follow players. Add a <b>Smoke</b> particle emitter and <b>Sound</b> for firing effects.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="lua_basics" class="section">
+            <h1>Lua Scripting Fundamentals</h1>
+            <div class="lua-concept">
+                <h3><i class="fas fa-variable"></i> Variables & Data Types</h3>
+                <p>Lua has dynamic typing. Variables can hold different types of data:</p>
+                <table class="lua-table">
+                    <tr><th>Type</th><th>Example</th><th>Description</th></tr>
+                    <tr><td>Number</td><td><span class="lua-number">42</span></td><td>Integer or decimal numbers</td></tr>
+                    <tr><td>String</td><td><span class="lua-string">"Hello"</span></td><td>Text in quotes</td></tr>
+                    <tr><td>Boolean</td><td><span class="lua-keyword">true</span></td><td>True or false</td></tr>
+                </table>
+            </div>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header"><div class="step-title"><div class="step-number">1</div>Your First Script</div></div>
+                    <p>Right-click on any part in the Explorer, select <b>Insert Object</b> → <b>Script</b>.</p>
+                    <div class="code-snippet">
+                        <span class="lua-keyword">local</span> part = script.Parent<br>
+                        part.BrickColor = BrickColor.new(<span class="lua-string">"Bright blue"</span>)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="scripts" class="section">
+            <h1>Script Integration</h1>
+            <div class="step-container">
+                <div class="step-card active">
+                    <div class="step-header"><div class="step-title"><div class="step-number">1</div>Script Locations Explained</div></div>
+                    <div class="lua-concept">
+                        <h4><i class="fas fa-folder"></i> ServerScriptService</h4>
+                        <p>Scripts that run on the server only. Game logic and data saving.</p>
+                        <h4><i class="fas fa-user"></i> StarterPlayerScripts</h4>
+                        <p>Scripts that run on each player's client (GUI, Camera).</p>
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div class="step-header"><div class="step-title"><div class="step-number">2</div>Moving Platform</div></div>
+                    <p>Use code to move a part back and forth using loops and vector math.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // NAVIGATION
+        function nav(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id);
+            if(target) target.classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        // KEYBOARD SIMULATOR LOGIC
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            let elId = `key${key}`;
+            if (e.key === "Control") elId = "keyCtrl";
+            if (e.key === "Shift") elId = "keyShift";
+
+            const el = document.getElementById(elId);
+            const feedback = document.getElementById('keyFeedback');
+            
+            if (el) {
+                el.classList.add('active');
+                setTimeout(() => el.classList.remove('active'), 200);
+            }
+
+            if (e.ctrlKey && key === 'D') feedback.innerText = "ACTION: DUPLICATE!";
+            else if (e.ctrlKey && key === 'G') feedback.innerText = "ACTION: GROUP!";
+            else if (['W','A','S','D'].includes(key)) feedback.innerText = "CAMERA MOVE";
+            else feedback.innerText = `Key Pressed: ${key}`;
+        });
+
+        // SIMULATOR LOGIC
+        const sim = document.getElementById('studioSim');
+        const guideTitle = document.getElementById('guideTitle');
+        const guideText = document.getElementById('guideText');
+        const codeExample = document.getElementById('codeExample');
+        
+        const targets = {
+            'btnPart': { title: "Part Tool", text: "Click here to spawn blocks." },
+            'btnMove': { title: "Move Tool", text: "Drag objects on X, Y, Z axis." },
+            'btnConstraint': { title: "Constraints", text: "Create Hinges, Springs, and Motors here." },
+            'btnGroup': { title: "Group", text: "Ctrl+G to combine parts into a Model." },
+            'btnScript': { title: "Script", text: "Insert a new Lua script into your game." }
+        };
+
+        let currentTourIndex = 0;
+        const tourSequence = Object.keys(targets);
+
+        function openSim(targetId) {
+            sim.classList.add('active');
+            document.querySelectorAll('.pulse-target').forEach(el => el.classList.remove('pulse-target'));
+            
+            if (targetId && targets[targetId]) {
+                const t = targets[targetId];
+                guideTitle.innerText = t.title;
+                guideText.innerText = t.text;
+                const el = document.getElementById(targetId);
+                if(el) el.classList.add('pulse-target');
+            } else {
+                guideTitle.innerText = "Studio Simulator";
+                guideText.innerText = "Click buttons in the guide to see where they are located.";
+            }
+        }
+
+        function closeSim() {
+            sim.classList.remove('active');
+        }
+
+        function nextTourStep() {
+            if (currentTourIndex >= tourSequence.length) currentTourIndex = 0;
+            openSim(tourSequence[currentTourIndex]);
+            currentTourIndex++;
+        }
+    </script>
+</body>
+</html>

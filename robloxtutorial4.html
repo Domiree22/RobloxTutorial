@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Studio Master - Ultimate Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Color Palette */
+            --bg-dark: #0f1115;
+            --bg-panel: #16181d;
+            --bg-card: #1e2128;
+            --primary: #00a2ff;
+            --primary-hover: #0088cc;
+            --secondary: #00b894;
+            --accent: #ff0055;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --border: #2d313a;
+            
+            /* Syntax Highlighting */
+            --code-bg: #282c34;
+            --syntax-kw: #c678dd;
+            --syntax-str: #98c379;
+            --syntax-num: #d19a66;
+            --syntax-func: #61afef;
+            --syntax-comment: #5c6370;
+
+            /* Spacing */
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .logo {
+            padding: 24px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(to right, var(--bg-panel), rgba(0, 162, 255, 0.05));
+        }
+
+        .logo i { color: var(--primary); font-size: 1.8rem; }
+
+        .nav-group { padding: 16px 12px 0; }
+        
+        .nav-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            padding: 0 12px 8px;
+            margin-top: 8px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .nav-btn.active {
+            background: rgba(0, 162, 255, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .nav-btn i { width: 20px; text-align: center; font-size: 1.1em; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        .section {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- TYPOGRAPHY & COMPONENTS --- */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2.5rem; max-width: 600px; }
+        
+        h2 { font-size: 1.8rem; margin: 2rem 0 1rem; color: var(--text-main); }
+        h3 { font-size: 1.4rem; margin: 1.5rem 0 0.8rem; color: var(--text-main); }
+
+        /* Steps */
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .step-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+        .step-card.active { border-left: 4px solid var(--primary); }
+
+        .step-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+        .step-meta { display: flex; align-items: center; gap: 16px; }
+        
+        .step-badge {
+            background: var(--primary);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 162, 255, 0.3);
+        }
+
+        .step-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .step-duration { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(0, 162, 255, 0.2); }
+        
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+        .btn-outline:hover { border-color: var(--text-main); color: var(--text-main); }
+
+        .btn-sm { padding: 4px 12px; font-size: 0.8rem; }
+
+        /* Code Blocks */
+        .code-wrapper {
+            background: var(--code-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 16px 0;
+            border: 1px solid var(--border);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-lang { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+        
+        pre { margin: 0; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+        code { color: #abb2bf; }
+
+        /* Syntax Colors */
+        .kw { color: var(--syntax-kw); }
+        .str { color: var(--syntax-str); }
+        .num { color: var(--syntax-num); }
+        .func { color: var(--syntax-func); }
+        .comment { color: var(--syntax-comment); font-style: italic; }
+
+        /* Info Boxes */
+        .info-box {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            display: flex;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+        
+        .info-warning { background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.2); color: #ffd700; }
+        .info-tip { background: rgba(0, 184, 148, 0.1); border: 1px solid rgba(0, 184, 148, 0.2); color: #55efc4; }
+
+        /* --- MODALS & OVERLAYS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease-out; }
+
+        .modal-content {
+            background: var(--bg-panel);
+            width: 100%;
+            max-width: 900px;
+            height: 80vh;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--text-main); }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+        .modal-close:hover { color: var(--text-main); }
+
+        .modal-body { flex: 1; overflow-y: auto; padding: 24px; background: #000; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; transform: translateX(-100%); height: 100%; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { padding: 20px; }
+            .mobile-menu-toggle { display: block; position: fixed; top: 16px; left: 16px; z-index: 200; background: var(--bg-panel); border: 1px solid var(--border); color: white; padding: 8px; border-radius: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="mobile-menu-toggle btn" onclick="toggleSidebar()" style="display: none;"><i class="fas fa-bars"></i></button>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <i class="fas fa-cube"></i>
+            <span>ROBLOX MASTER</span>
+        </div>
+        
+        <div class="nav-group">
+            <div class="nav-label">Start Here</div>
+            <button class="nav-btn active" onclick="nav('intro')"><i class="fas fa-home"></i> Dashboard</button>
+            <button class="nav-btn" onclick="nav('basics')"><i class="fas fa-graduation-cap"></i> The Basics</button>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">Beginner Projects</div>
+            <button class="nav-btn" onclick="nav('obstacleCourse')"><i class="fas fa-running"></i> Obstacle Course</button>
+            <button class="nav-btn" onclick="nav('speedway')"><i class="fas fa-car"></i> Speedway Racer</button>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">Intermediate Guides</div>
+            <button class="nav-btn" onclick="nav('tycoon')"><i class="fas fa-industry"></i> Tycoon System</button>
+            <button class="nav-btn" onclick="nav('tools')"><i class="fas fa-hammer"></i> Custom Tools</button>
+            <button class="nav-btn" onclick="nav('gui')"><i class="fas fa-desktop"></i> UI Design</button>
+        </div>
+        
+        <div class="nav-group">
+            <div class="nav-label">Resources</div>
+            <button class="nav-btn" onclick="openModal('cheatsheet')"><i class="fas fa-keyboard"></i> Cheat Sheet</button>
+            <button class="nav-btn" onclick="openModal('snippets')"><i class="fas fa-code"></i> Code Snippets</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+        <div id="intro" class="section active">
+            <h1>Welcome, Creator!</h1>
+            <p class="subtitle">Your journey to becoming a master Roblox developer starts here. Choose a path based on your skill level.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                <div class="step-card" onclick="nav('obstacleCourse')" style="cursor: pointer; border-left-color: var(--secondary);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span style="background: rgba(0, 184, 148, 0.1); color: var(--secondary); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">BEGINNER</span>
+                        <i class="fas fa-running" style="color: var(--secondary); font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="margin-top: 0;">Obstacle Course</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Learn movement, parts, anchors, and basic scripting by building a parkour obby.</p>
+                </div>
+
+                <div class="step-card" onclick="nav('speedway')" style="cursor: pointer; border-left-color: var(--accent);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span style="background: rgba(255, 0, 85, 0.1); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">BEGINNER</span>
+                        <i class="fas fa-car" style="color: var(--accent); font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="margin-top: 0;">Speedway Racer</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Master the Terrain Editor and vehicle physics by building a high-speed race track.</p>
+                </div>
+
+                <div class="step-card" onclick="nav('tycoon')" style="cursor: pointer; border-left-color: var(--primary);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span style="background: rgba(0, 162, 255, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">INTERMEDIATE</span>
+                        <i class="fas fa-industry" style="color: var(--primary); font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="margin-top: 0;">Tycoon System</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Build a factory that generates money. Learn about loops, variables, and click detectors.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="basics" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h1>The Essentials</h1>
+                <button class="btn btn-outline" onclick="nav('intro')">Back to Menu</button>
+            </div>
+            <p class="subtitle">Before you build games, you must master the Studio interface. Don't skip this!</p>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">1</div>
+                        <div><div class="step-title">Camera Movement</div></div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Roblox Studio is a 3D world. You need to learn how to fly.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                        <div class="info-box info-tip">
+                            <i class="fas fa-mouse-pointer"></i>
+                            <div>
+                                <strong>Right-Click + Drag</strong>
+                                <p style="font-size:0.8rem; margin:0;">Hold right-click to look around (rotate camera).</p>
+                            </div>
+                        </div>
+                        <div class="info-box info-tip">
+                            <i class="fas fa-keyboard"></i>
+                            <div>
+                                <strong>W A S D Keys</strong>
+                                <p style="font-size:0.8rem; margin:0;">Fly Forward, Left, Back, and Right.</p>
+                            </div>
+                        </div>
+                        <div class="info-box info-tip">
+                            <i class="fas fa-arrow-up"></i>
+                            <div>
+                                <strong>E and Q Keys</strong>
+                                <p style="font-size:0.8rem; margin:0;">Fly Up (E) and Down (Q).</p>
+                            </div>
+                        </div>
+                        <div class="info-box info-tip">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <div>
+                                <strong>Shift Key</strong>
+                                <p style="font-size:0.8rem; margin:0;">Hold Shift while moving to fly slower/smoother.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">2</div>
+                        <div><div class="step-title">The 4 Main Tools</div></div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Located in the <strong>Home</strong> tab at the top. You will use these 99% of the time.</p>
+                    <ul style="list-style: none; padding: 0; margin-top: 10px;">
+                        <li style="margin-bottom: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px;">
+                            <strong style="color: var(--primary);">SELECT (Ctrl + 1):</strong> Click parts to grab them.
+                        </li>
+                        <li style="margin-bottom: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px;">
+                            <strong style="color: var(--primary);">MOVE (Ctrl + 2):</strong> Drag the arrows to move parts perfectly straight.
+                        </li>
+                        <li style="margin-bottom: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px;">
+                            <strong style="color: var(--primary);">SCALE (Ctrl + 3):</strong> Drag the dots to resize parts.
+                        </li>
+                        <li style="margin-bottom: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px;">
+                            <strong style="color: var(--primary);">ROTATE (Ctrl + 4):</strong> Drag the circles to spin parts.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">3</div>
+                        <div><div class="step-title">Properties & Anchoring</div></div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>The <strong>Properties Window</strong> (usually bottom right) controls how a part looks and acts.</p>
+                    <div class="info-box info-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span><strong>THE GOLDEN RULE:</strong> You must <strong>ANCHOR</strong> your parts! If you don't check "Anchored" in properties (or click the Anchor button at the top), your buildings will fall down when the game starts.</span>
+                    </div>
+                    <p><strong>Try this:</strong></p>
+                    <ol style="margin-left: 20px; color: var(--text-muted);">
+                        <li>Click a Part.</li>
+                        <li>Look at Properties.</li>
+                        <li>Click the color box to change <strong>BrickColor</strong>.</li>
+                        <li>Click <strong>Material</strong> to change it to Neon or Grass.</li>
+                        <li>Check <strong>Anchored</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div id="speedway" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h1>Speedway Racer</h1>
+                <button class="btn btn-outline" onclick="nav('intro')">Back to Menu</button>
+            </div>
+            <p class="subtitle">Learn how to sculpt the world using the Terrain Editor and work with vehicles.</p>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">1</div>
+                        <div>
+                            <div class="step-title">The Terrain Editor</div>
+                            <div class="step-duration"><i class="far fa-clock"></i> 10 Mins</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Instead of blocks, we will use realistic ground.</p>
+                    <ol style="margin-left: 24px; color: var(--text-muted); margin-top: 12px;">
+                        <li>Go to the <strong>Home</strong> tab and click <strong>Editor</strong> (it looks like a mountain).</li>
+                        <li>Click the <strong>Edit</strong> tab on the left panel.</li>
+                        <li>Choose the <strong>Paint</strong> tool.</li>
+                        <li>Select a material like <strong>Asphalt</strong> or <strong>Mud</strong>.</li>
+                        <li>Paint a large loop on the ground. This is your race track!</li>
+                    </ol>
+                    <div class="info-box info-tip">
+                        <i class="fas fa-brush"></i>
+                        <span><strong>Tip:</strong> Use the "Flatten" tool in the editor to make sure your road is smooth for cars.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">2</div>
+                        <div>
+                            <div class="step-title">Adding Vehicles</div>
+                            <div class="step-duration"><i class="far fa-clock"></i> 5 Mins</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>We need cars! We will use the Toolbox for this.</p>
+                    <ol style="margin-left: 24px; color: var(--text-muted); margin-top: 12px;">
+                        <li>Open the <strong>Toolbox</strong> (View tab > Toolbox).</li>
+                        <li>Search for "Working Jeep" or "Race Car".</li>
+                        <li>Look for cars created by "Roblox" or highly rated ones to ensure they work.</li>
+                        <li>Click to drop the car onto your track.</li>
+                        <li>Press <strong>Play</strong> to test drive!</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">3</div>
+                        <div>
+                            <div class="step-title">Car Spawner Button (Bonus)</div>
+                            <div class="step-duration"><i class="far fa-clock"></i> 15 Mins</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="openSnippet('spawner')">View Code</button>
+                </div>
+                <div class="step-content">
+                    <p>Instead of just leaving cars lying around, let's make a button that spawns them.</p>
+                    <ol style="margin-left: 24px; color: var(--text-muted); margin-top: 12px;">
+                        <li>Move your Jeep into <strong>ReplicatedStorage</strong> (drag it in the Explorer). Rename it "Jeep".</li>
+                        <li>Create a Part in Workspace to be your button.</li>
+                        <li>Add a <strong>ClickDetector</strong> inside the Part.</li>
+                        <li>Add a <strong>Script</strong> inside the Part.</li>
+                        <li>Paste the Spawner code below.</li>
+                    </ol>
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">Button > Script</span>
+                            <button class="btn btn-sm btn-outline" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <pre><code>
+<span class="kw">local</span> button = script.Parent
+<span class="kw">local</span> clickDetector = button.ClickDetector
+<span class="kw">local</span> storage = game.ReplicatedStorage
+<span class="kw">local</span> carTemplate = storage:WaitForChild(<span class="str">"Jeep"</span>)
+<span class="kw">local</span> spawnPoint = button.Position + <span class="func">Vector3.new</span>(10, 5, 0) <span class="comment">-- Spawns next to button</span>
+
+clickDetector.MouseClick:<span class="func">Connect</span>(<span class="kw">function</span>()
+    <span class="kw">local</span> newCar = carTemplate:<span class="func">Clone</span>()
+    newCar.Position = spawnPoint
+    newCar.Parent = workspace
+    newCar:<span class="func">MakeJoints</span>() <span class="comment">-- Important for cars to work!</span>
+<span class="kw">end</span>)
+                        </code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="obstacleCourse" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h1>Extreme Obstacle Course</h1>
+                <button class="btn btn-outline" onclick="nav('intro')">Back to Menu</button>
+            </div>
+            <p class="subtitle">Build a parkour map with checkpoints and traps. Perfect for your first game!</p>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">1</div>
+                        <div>
+                            <div class="step-title">The Foundation</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Start by creating the spawn area and your first checkpoint part.</p>
+                    <ol style="margin-left: 24px; color: var(--text-muted); margin-top: 12px;">
+                        <li>Go to the <strong>Model</strong> tab and click <strong>Spawn</strong> to add a spawn point.</li>
+                        <li>Insert a <strong>Part</strong> for your first checkpoint.</li>
+                        <li>Resize it to be a flat platform (e.g., Size: 10, 1, 10).</li>
+                        <li><strong>CRITICAL:</strong> Select the part and click <strong>Anchor</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-meta">
+                        <div class="step-badge">2</div>
+                        <div>
+                            <div class="step-title">Kill Bricks</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Create a "Lava" part that kills players when touched.</p>
+                     <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">Lava Part > Script</span>
+                            <button class="btn btn-sm btn-outline" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <pre><code>
+script.Parent.Touched:<span class="func">Connect</span>(<span class="kw">function</span>(hit)
+    <span class="kw">if</span> hit.Parent:<span class="func">FindFirstChild</span>(<span class="str">"Humanoid"</span>) <span class="kw">then</span>
+        hit.Parent.Humanoid.Health = 0
+    <span class="kw">end</span>
+<span class="kw">end</span>)
+                        </code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tycoon" class="section"><h1>Tycoon Guide (Coming Soon)</h1></div>
+        <div id="tools" class="section"><h1>Custom Tools Guide (Coming Soon)</h1></div>
+        <div id="gui" class="section"><h1>UI Design Guide (Coming Soon)</h1></div>
+
+    </main>
+
+    <div id="modal-cheatsheet" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fas fa-keyboard"></i> Studio Shortcuts & Tips</div>
+                <button class="modal-close" onclick="closeModal('cheatsheet')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;">
+                    <div>
+                        <h3 style="color: var(--primary);">Camera</h3>
+                        <p><strong style="color:white;">W, A, S, D</strong> : Move Camera</p>
+                        <p><strong style="color:white;">Right Click (Hold)</strong> : Look Around</p>
+                        <p><strong style="color:white;">Q / E</strong> : Move Up / Down</p>
+                        <p><strong style="color:white;">F</strong> : Focus on selected object</p>
+                    </div>
+                    <div>
+                        <h3 style="color: var(--secondary);">Tools</h3>
+                        <p><strong style="color:white;">Ctrl + 1</strong> : Select Tool</p>
+                        <p><strong style="color:white;">Ctrl + 2</strong> : Move Tool</p>
+                        <p><strong style="color:white;">Ctrl + 3</strong> : Scale Tool</p>
+                        <p><strong style="color:white;">Ctrl + 4</strong> : Rotate Tool</p>
+                    </div>
+                     <div>
+                        <h3 style="color: var(--accent);">Actions</h3>
+                        <p><strong style="color:white;">Ctrl + D</strong> : Duplicate</p>
+                        <p><strong style="color:white;">Ctrl + G</strong> : Group Parts</p>
+                        <p><strong style="color:white;">Ctrl + Z</strong> : Undo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-snippets" class="modal-overlay">
+        <div class="modal-content">
+             <div class="modal-header">
+                <div class="modal-title"><i class="fas fa-code"></i> Useful Script Snippets</div>
+                <button class="modal-close" onclick="closeModal('snippets')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>Checkpoint System</h3>
+                <div class="code-wrapper">
+                     <div class="code-header">
+                            <span class="code-lang">Checkpoint Part > Script</span>
+                            <button class="btn btn-sm btn-outline" onclick="copyToClipboard(this)">Copy</button>
+                    </div>
+                    <pre><code>
+<span class="kw">local</span> spawn = script.Parent
+spawn.Touched:<span class="func">Connect</span>(<span class="kw">function</span>(hit)
+    <span class="kw">if</span> hit.Parent:<span class="func">FindFirstChild</span>(<span class="str">"Humanoid"</span>) <span class="kw">then</span>
+        <span class="kw">local</span> player = game.Players:<span class="func">GetPlayerFromCharacter</span>(hit.Parent)
+        <span class="comment">-- Advanced checkpoint logic goes here (requires leaderstats)</span>
+        spawn.BrickColor = <span class="func">BrickColor.new</span>(<span class="str">"Bright green"</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>)
+                    </code></pre>
+                </div>
+                
+                <h3>Car Spawner</h3>
+                 <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">Button > Script</span>
+                            <button class="btn btn-sm btn-outline" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <pre><code>
+<span class="kw">local</span> button = script.Parent.ClickDetector
+<span class="kw">local</span> car = game.ReplicatedStorage.Jeep
+
+button.MouseClick:<span class="func">Connect</span>(<span class="kw">function</span>()
+    <span class="kw">local</span> clone = car:<span class="func">Clone</span>()
+    clone.Position = script.Parent.Position + <span class="func">Vector3.new</span>(10,5,0)
+    clone.Parent = workspace
+    clone:<span class="func">MakeJoints</span>()
+<span class="kw">end</span>)
+                        </code></pre>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Logic
+        function nav(sectionId) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(sectionId);
+            if(target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.querySelector(`button[onclick="nav('${sectionId}')"]`);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            document.querySelector('.main-content').scrollTop = 0;
+            
+            // Mobile menu close
+            const sidebar = document.getElementById('sidebar');
+            if(sidebar.classList.contains('open')) sidebar.classList.remove('open');
+        }
+
+        // Modals
+        function openModal(id) {
+            document.getElementById(`modal-${id}`).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(`modal-${id}`).classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Snippet Shortcut
+        function openSnippet(type) {
+            openModal('snippets');
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(btn) {
+            const codeBlock = btn.parentElement.nextElementSibling.querySelector('code');
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.innerText;
+                btn.innerText = "Copied!";
+                btn.classList.add('btn-primary');
+                setTimeout(() => {
+                    btn.innerText = original;
+                    btn.classList.remove('btn-primary');
+                }, 2000);
+            });
+        }
+        
+        // Mobile Menu
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
